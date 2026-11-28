@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0d0d0d"/>
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="#161616" stroke="#d9e3d8" stroke-opacity="0.22" stroke-width="4"/>
+  <!-- Reactor vessel -->
+  <rect x="148" y="128" width="216" height="272" rx="22" fill="#9b92b3" fill-opacity="0.24" stroke="#d9e3d8" stroke-width="10"/>
+  <!-- Liquid level -->
+  <path d="M153 216 H359 V378 A17 17 0 0 1 342 395 H170 A17 17 0 0 1 153 378 Z" fill="#d9e3d8" fill-opacity="0.25"/>
+  <!-- Lid & motor -->
+  <rect x="132" y="112" width="248" height="20" rx="8" fill="#d9e3d8"/>
+  <rect x="220" y="64" width="72" height="48" rx="10" fill="#d9e3d8"/>
+  <!-- Agitator shaft -->
+  <line x1="256" y1="132" x2="256" y2="366" stroke="#d9e3d8" stroke-width="10" stroke-linecap="round"/>
+  <!-- Rushton impellers -->
+  <rect x="206" y="256" width="100" height="12" rx="4" fill="#d9e3d8"/>
+  <line x1="206" y1="244" x2="206" y2="280" stroke="#d9e3d8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="306" y1="244" x2="306" y2="280" stroke="#d9e3d8" stroke-width="8" stroke-linecap="round"/>
+  <rect x="206" y="330" width="100" height="12" rx="4" fill="#d9e3d8"/>
+  <line x1="206" y1="318" x2="206" y2="354" stroke="#d9e3d8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="306" y1="318" x2="306" y2="354" stroke="#d9e3d8" stroke-width="8" stroke-linecap="round"/>
+  <!-- Helical cooling coil -->
+  <path d="M180 206 C180 188, 332 188, 332 206 C332 224, 180 224, 180 242 C180 260, 332 260, 332 278 C332 296, 180 296, 180 314 C180 332, 332 332, 332 350 C332 368, 180 368, 180 382" fill="none" stroke="#ff5a2d" stroke-width="14" stroke-linecap="round"/>
+  <!-- Coolant inlet/outlet -->
+  <path d="M332 350 H396" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+  <path d="M332 206 V100 H396" fill="none" stroke="#ff5a2d" stroke-width="10" stroke-linecap="round"/>
+  <!-- Drain -->
+  <line x1="256" y1="400" x2="256" y2="438" stroke="#d9e3d8" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="442" r="10" fill="#ff5a2d"/>
+</svg>

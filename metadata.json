@@ -1,0 +1,6 @@
+{
+  "name": "Biorreactor Pastel",
+  "description": "Simulador de biorreactor con serpentín helicoidal para fermentación aeróbica y aplicación nativa ligera para Windows x64.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
