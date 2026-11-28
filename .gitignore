@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+dev-dist/
+native/webview2/
+native/resource.o
