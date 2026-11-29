@@ -1,12 +1,4 @@
-// Pure thermodynamic, geometric, and equation-solver engine for the helical-coil bioreactor
-
-export interface AguaRow {
-  T: number;
-  rho: number;
-  cp: number;
-  k: number;
-  mu: number;
-}
+// Pure thermodynamic, geometric, sensitivity, verification, and equation-solver engine for the helical-coil bioreactor
 
 export const BD = {
   agua: {
@@ -43,6 +35,7 @@ export const BD = {
     glicerol: { nombre: 'Glicerol', C: 3, H: 8, O: 3, dHc: -1655, color: '#7fc8b6' },
     etanol: { nombre: 'Etanol', C: 2, H: 6, O: 1, dHc: -1367, color: '#8fb8e8' },
     metanol: { nombre: 'Metanol', C: 1, H: 4, O: 1, dHc: -726, color: '#c79be0' },
+    otro: { nombre: 'Otro (fórmula propia)', C: 6, H: 12, O: 6, dHc: -2805, color: '#b8b8b8' },
   } as Record<string, any>,
   biomasa: {
     fuente: 'Doran cap. 5: CH1.8O0.5N0.2, −21,2 kJ/g',
@@ -74,6 +67,7 @@ export const BD = {
     manual: { nombre: 'Calor metabólico dado (kW)' },
     estequiometria: { nombre: 'Entalpía de reacción (estequiometría)' },
     o2: { nombre: '460 kJ por mol de O₂ (Doran)' },
+    crecimiento: { nombre: 'Crecimiento μ·X (estequiometría)' },
   } as Record<string, { nombre: string }>,
 };
 
@@ -99,6 +93,25 @@ export interface BioreactorParams {
   Tobj: number;
   Tin: number;
   Tout: number;
+  Np: number;
+  Cmm: number;
+  hoC: number;
+  bAl: number;
+  bBe: number;
+  bDe: number;
+  HcXg: number;
+  sC: number;
+  sH: number;
+  sO: number;
+  sHc: number;
+  mu: number;
+  Xb: number;
+  curv: number;
+  evap: number;
+  Yin: number;
+  amb: number;
+  Uamb: number;
+  Tamb: number;
   sustrato: string;
   impulsor: string;
   material: string;
@@ -130,12 +143,65 @@ export interface CampoDef {
 }
 
 export const VALORES_ILUSTRATIVOS: BioreactorParams = {
-  Vw: 50, Di: 40, Ht: 60, De: 12.7, e: 1.65, Dc: 22, N: 8, L: 0, p: 3,
-  rpm: 300, Dimp: 13.3, aire: 1, OUR: 100, Yxs: 0.5, phi: 1, Qotros: 0, Rfo: 0, Rfi: 0,
-  Tobj: 30, Tin: 10, Tout: 15,
-  sustrato: 'glucosa', impulsor: 'rushton', material: 'ss316', metodo: 'estequiometria',
-  kpar: 17, eta: 0.6, SK: 3, dz: 0.5, rhob: 0, cpb: 0, kb: 0, mub: 0, muwr: 0,
-  Pvol: 0, Qman: 0, ncir: 1, Qdisp: 0, T0: 35, caudal: 5,
+  Vw: 50,
+  Di: 40,
+  Ht: 60,
+  De: 12.7,
+  e: 1.65,
+  Dc: 22,
+  N: 8,
+  L: 0,
+  p: 3,
+  rpm: 300,
+  Dimp: 13.3,
+  aire: 1,
+  OUR: 100,
+  Yxs: 0.5,
+  phi: 1,
+  Qotros: 0,
+  Rfo: 3.5,
+  Rfi: 1.76,
+  Tobj: 30,
+  Tin: 10,
+  Tout: 15,
+  Np: 0,
+  Cmm: 0,
+  hoC: 0.9,
+  bAl: 1.8,
+  bBe: 0.5,
+  bDe: 0.2,
+  HcXg: 21.2,
+  sC: 6,
+  sH: 12,
+  sO: 6,
+  sHc: 2805,
+  mu: 0.2,
+  Xb: 20,
+  curv: 1,
+  evap: 0,
+  Yin: 0.005,
+  amb: 0,
+  Uamb: 5,
+  Tamb: 25,
+  sustrato: 'glucosa',
+  impulsor: 'rushton',
+  material: 'ss316',
+  metodo: 'estequiometria',
+  kpar: 17,
+  eta: 0.6,
+  SK: 3,
+  dz: 0.5,
+  rhob: 0,
+  cpb: 0,
+  kb: 0,
+  mub: 0,
+  muwr: 0,
+  Pvol: 0,
+  Qman: 0,
+  ncir: 1,
+  Qdisp: 0,
+  T0: 35,
+  caudal: 5,
 };
 
 export const CAMPOS: Record<string, CampoDef> = {
@@ -170,6 +236,25 @@ export const CAMPOS: Record<string, CampoDef> = {
   eta: { etiqueta: 'Eficiencia de la bomba (η)', unidad: '0–1', min: 0.1, max: 1, paso: 0.01 },
   SK: { etiqueta: 'Pérdidas locales ΣK (codos, válvulas, entrada/salida)', unidad: '–', min: 0, max: 100, paso: 0.1 },
   dz: { etiqueta: 'Elevación neta del circuito (Δz)', unidad: 'm', min: -20, max: 20, paso: 0.1 },
+  Np: { etiqueta: 'Número de potencia N_p (0 = usar el del impulsor)', unidad: '–', min: 0, max: 20, paso: 0.01 },
+  Cmm: { etiqueta: 'Constante de Michel–Miller C (0 = curva Pg/P0 de Doran, Fig. 8.32)', unidad: '–', min: 0, max: 2, paso: 0.001 },
+  hoC: { etiqueta: 'Constante C de h exterior (Nu = C·Re^0.62·Pr^0.33)', unidad: '–', min: 0.1, max: 3, paso: 0.001 },
+  bAl: { etiqueta: 'Biomasa CHαOβNδ: α', unidad: '–', min: 0.5, max: 3, paso: 0.01 },
+  bBe: { etiqueta: 'Biomasa: β', unidad: '–', min: 0, max: 2, paso: 0.01 },
+  bDe: { etiqueta: 'Biomasa: δ', unidad: '–', min: 0, max: 1, paso: 0.01 },
+  HcXg: { etiqueta: 'Calor de combustión de la biomasa', unidad: 'kJ/g', min: 5, max: 30, paso: 0.1 },
+  sC: { etiqueta: 'Sustrato propio: átomos de C', unidad: '–', min: 1, max: 60, paso: 1 },
+  sH: { etiqueta: 'Sustrato propio: átomos de H', unidad: '–', min: 0, max: 200, paso: 1 },
+  sO: { etiqueta: 'Sustrato propio: átomos de O', unidad: '–', min: 0, max: 60, paso: 1 },
+  sHc: { etiqueta: 'Sustrato propio: calor de combustión', unidad: 'kJ/mol', min: 50, max: 40000, paso: 1 },
+  mu: { etiqueta: 'Crecimiento específico μ (método μ·X)', unidad: 'h⁻¹', min: 0.001, max: 1.5, paso: 0.01 },
+  Xb: { etiqueta: 'Biomasa X (método μ·X)', unidad: 'g/L', min: 0.1, max: 200, paso: 0.1 },
+  curv: { etiqueta: 'Corrección por curvatura de la hélice (1 = sí, 0 = no)', unidad: '–', min: 0, max: 1, paso: 1 },
+  evap: { etiqueta: 'Incluir calor de evaporación (1 = sí, 0 = no)', unidad: '–', min: 0, max: 1, paso: 1 },
+  Yin: { etiqueta: 'Humedad del aire de entrada', unidad: 'kg/kg', min: 0, max: 0.05, paso: 0.001 },
+  amb: { etiqueta: 'Incluir intercambio con el ambiente (1 = sí, 0 = no)', unidad: '–', min: 0, max: 1, paso: 1 },
+  Uamb: { etiqueta: 'U con el ambiente', unidad: 'W/(m²·K)', min: 0, max: 50, paso: 0.1 },
+  Tamb: { etiqueta: 'Temperatura ambiente', unidad: '°C', min: -10, max: 50, paso: 0.5 },
   Tobj: { etiqueta: 'Temperatura de operación del cultivo', unidad: '°C', min: 10, max: 60, paso: 0.5 },
   Tin: { etiqueta: 'Temperatura de entrada del agua', unidad: '°C', min: 0, max: 40, paso: 0.5 },
   Tout: { etiqueta: 'Temperatura de salida del agua', unidad: '°C', min: 1, max: 55, paso: 0.5 },
@@ -196,17 +281,25 @@ export function kPared(mat: string, Tc: number, kdada: number): number {
   return a[1] + ((b[1] - a[1]) * (T - a[0])) / (b[0] - a[0]);
 }
 
+export function SUST(p: BioreactorParams) {
+  return p.sustrato === 'otro'
+    ? { ...BD.sustratos.otro, C: p.sC, H: p.sH, O: p.sO, dHc: -p.sHc }
+    : BD.sustratos[p.sustrato];
+}
+
 export function estequiometria(par: BioreactorParams) {
-  const s = BD.sustratos[par.sustrato];
+  const s = SUST(par);
   const B = BD.biomasa;
+  const al = par.bAl, be = par.bBe, de = par.bDe;
   const Ms = 12.011 * s.C + 1.008 * s.H + 15.999 * s.O;
-  const y = (par.Yxs * Ms) / B.M;
-  const n = 0.2 * y;
+  const Mx = 12.011 + 1.008 * al + 15.999 * be + 14.007 * de;
+  const y = (par.Yxs * Ms) / Mx;
+  const n = de * y;
   const d = s.C - y;
-  const e = (s.H + 3 * n - 1.8 * y) / 2;
-  const a = (0.5 * y + 2 * d + e - s.O) / 2;
-  const dH = s.dHc + n * B.dHcNH3 - y * B.M * B.dHcg;
-  return { y, n, d, e, a, dH, kJmolO2: -dH / a, ok: d >= 0 && e >= 0 && a > 0 };
+  const e = (s.H + 3 * n - al * y) / 2;
+  const a = (be * y + 2 * d + e - s.O) / 2;
+  const dH = s.dHc + n * B.dHcNH3 + y * Mx * par.HcXg;
+  return { y, n, d, e, a, dH, Mx, kJmolO2: -dH / a, ok: d >= 0 && e >= 0 && a > 0 };
 }
 
 export function longitudHelice(N: number, Dc: number, p: number): number {
@@ -316,12 +409,30 @@ function nuInterno(Re: number, Pr: number) {
   return nuG(Re, Pr);
 }
 
+export const PG_P0_RUSHTON: [number, number][] = [
+  [0, 1], [0.005, 0.97], [0.01, 0.93], [0.015, 0.9], [0.02, 0.86],
+  [0.025, 0.78], [0.03, 0.69], [0.035, 0.64], [0.045, 0.6], [0.06, 0.56],
+  [0.075, 0.53], [0.09, 0.51], [0.105, 0.5], [0.125, 0.5],
+];
+
+export function razonPg(Flg: number): number {
+  const t = PG_P0_RUSHTON;
+  if (Flg <= 0) return 1;
+  for (let i = 1; i < t.length; i++) {
+    if (Flg <= t[i][0]) {
+      return t[i - 1][1] + ((t[i][1] - t[i - 1][1]) * (Flg - t[i - 1][0])) / (t[i][0] - t[i - 1][0]);
+    }
+  }
+  return t[t.length - 1][1];
+}
+
 export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
   const v = validar(par, opt && opt.sinGeom);
   if (v.errores.length || !v.geo) return { ok: false as const, errores: v.errores, avisos: v.avisos };
   const g = v.geo, warn: string[] = [];
-  const mol = (par.OUR * par.Vw) / 1000 / 3600;
   const est = estequiometria(par);
+  const molC = ((par.Vw / 1000) * (par.mu / 3600) * par.Xb * 1000) / est.Mx;
+  const mol = par.metodo === 'crecimiento' ? (molC * est.a) / est.y : (par.OUR * par.Vw) / 1000 / 3600;
   const Qo2 = mol * BD.fermentacion.kJporMolO2 * 1000;
   const Qest = mol * est.kJmolO2 * 1000;
   const Qmet = par.metodo === 'manual' ? par.Qman * 1000 : par.metodo === 'o2' ? Qo2 : Qest;
@@ -331,16 +442,39 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
     ? { rho: par.rhob, cp: par.cpb * 1000, k: par.kb, mu: par.mub, Pr: (par.mub * par.cpb * 1000) / par.kb }
     : propAgua(par.Tobj);
   const Ni = par.rpm / 60;
-  const Np = BD.impulsores[par.impulsor].Np;
+  const Np = par.Np > 0 ? par.Np : BD.impulsores[par.impulsor].Np;
   const ReA = (caldo.rho * Ni * g.Dimp ** 2) / caldo.mu;
   const P0 = Np * caldo.rho * Ni ** 3 * g.Dimp ** 5;
   const Qg = (par.aire * par.Vw) / 1000 / 60;
   const M = BD.agitacion;
-  const Pg = M.C * Math.pow((P0 * P0 * Ni * g.Dimp ** 3) / Math.pow(Qg, M.e), M.m);
+  const Fr = (Ni * Ni * g.Dimp) / 9.80665;
+  const Flg = Qg / (Ni * g.Dimp ** 3);
+  const Flfl = 30 * Math.pow(g.Dimp / g.Di, 3.5) * Fr;
+  const razPg = razonPg(Flg);
+  const Pg = par.Cmm > 0 ? par.Cmm * Math.pow((P0 * P0 * Ni * g.Dimp ** 3) / Math.pow(Qg, M.e), M.m) : P0 * razPg;
   const Pagit = par.Pvol > 0 ? (par.Pvol * par.Vw) / 1000 : Pg;
   const Qagit = par.phi * Pagit;
   const Qotros = par.Qotros;
-  const Q = Qmet + Qagit + Qotros;
+  let Qevap = 0;
+  let Qamb = 0;
+  if (par.evap) {
+    const T = par.Tobj;
+    const ps = 133.322 * Math.pow(10, 8.07131 - 1730.63 / (T + 233.426));
+    const Ys = (0.622 * ps) / (101325 - ps);
+    const rg = (101325 * 0.02897) / (8.314 * (T + 273.15));
+    Qevap = Qg * rg * Math.max(Ys - par.Yin, 0) * (2.501e6 - 2370 * T);
+  }
+  if (par.amb) {
+    Qamb = par.Uamb * (Math.PI * g.Di * g.Hl + (Math.PI * g.Di * g.Di) / 4) * (par.Tobj - par.Tamb);
+  }
+  const Q = Qmet + Qagit + Qotros - Qevap - Qamb;
+  if (!(Q > 0)) {
+    return {
+      ok: false as const,
+      errores: [{ campo: 'Qotros', msg: 'La carga térmica neta es ≤ 0: no hace falta enfriar con estos datos.' }],
+      avisos: v.avisos,
+    };
+  }
   const masa = (caldo.rho * par.Vw) / 1000;
   const dTdt = (Q / (masa * caldo.cp)) * 3600;
 
@@ -352,17 +486,20 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
   const mc = mdot / par.ncir;
   const vel = mc / (w.rho * Af);
   const Rei = (4 * mc) / (Math.PI * di * w.mu);
-  const f = fDarcy(Rei);
+  const f0 = fDarcy(Rei);
+  const Ito = par.curv > 0.5 && Rei >= 2300 && Rei * (di / g.Dc) ** 2 > 0.034 ? Math.pow(Rei * (di / g.Dc) ** 2, 0.05) : 1;
+  const f = f0 * Ito;
 
   const dT1 = par.Tobj - par.Tout;
   const dT2 = par.Tobj - par.Tin;
   const dtlm = dtMediaLog(dT1, dT2);
   const Nui = nuInterno(Rei, w.Pr);
-  const hi = (Nui * w.k) / di;
+  const cf = par.curv > 0.5 ? 1 + (3.5 * di) / g.Dc : 1;
+  const hi = ((Nui * w.k) / di) * cf;
   const Dean = Rei * Math.sqrt(di / g.Dc);
   const Rfo = par.Rfo * 1e-4;
   const Rfi = par.Rfi * 1e-4;
-  const Nub = 0.9 * Math.pow(ReA, 0.62) * Math.pow(caldo.Pr, 0.33);
+  const Nub = par.hoC * Math.pow(ReA, 0.62) * Math.pow(caldo.Pr, 0.33);
 
   let kp = kPared(par.material, (par.Tobj + (par.Tin + par.Tout) / 2) / 2, par.kpar);
   let visc = 1, Twe = par.Tobj, Twi = par.Tobj, Nuo = 0, ho = 0, Rint = 0, Rpar = 0, Rext = 0, Rtot = 0, U = 0;
@@ -449,7 +586,7 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
     msg: 'Temperatura de pared fuera del intervalo físico: revisa las temperaturas.',
   });
 
-  const Hserp = (Nreal - 1) * g.p + g.De;
+  const Hserp = (Math.ceil(Nteo / par.ncir - 1e-9) - 1) * g.p + g.De;
   const L = longitudHelice(par.N, g.Dc, g.p);
   const A = areaSerpentin(g.De, L);
 
@@ -457,6 +594,17 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
   if (Rei < 3000 || w.Pr < 0.5 || w.Pr > 2000) warn.push(`Re del agua = ${Math.round(Rei)}: Gnielinski se usa fuera de su rango (Re 3000–5×10⁶); el resultado es orientativo.`);
   if (ReA < 1e4) warn.push(`Re de agitación = ${Math.round(ReA)}: menor que 10 000, el régimen no es turbulento y Np y la correlación de h exterior pueden no aplicar.`);
   if (Hserp + 2 * g.De > g.Hl) warn.push(`El serpentín necesario (${(Hserp * 100).toFixed(1)} cm de alto más holguras) no cabe en el nivel de líquido (${(g.Hl * 100).toFixed(1)} cm): aumenta Dc, el paso o usa tubería más gruesa.`);
+  const QV = Q / 1000 / (par.Vw / 1000);
+  const OURm = (mol / (par.Vw / 1000)) * 3600;
+  if (QV > 20) warn.push(`Carga térmica de ${QV.toFixed(1)} kW/m³: muy superior a lo habitual (hasta ≈20 kW/m³). Revisa μ, X u OUR.`);
+  if (par.metodo !== 'manual' && OURm > 200) warn.push(`OUR = ${Math.round(OURm)} mmol/(L·h): difícil de abastecer en un tanque agitado con aire. Revisa la transferencia de O₂ (kLa).`);
+  if (par.Cmm <= 0 && par.impulsor !== 'rushton') warn.push('Pg/P0 se tomó de la curva de la turbina Rushton (Doran, Fig. 8.32): con otro impulsor es aproximado.');
+  if (par.Cmm <= 0 && Flg > Flfl) warn.push(`Flg = ${Flg.toFixed(3)} supera el de inundación (${Flfl.toFixed(3)}, Ec. 8.3): el impulsor se inunda. Sube las rpm o baja la aireación.`);
+  if (par.ncir > 1) {
+    const sp = (2 * par.ncir - 1) * g.De;
+    const av = (g.Di - g.Dimp) / 2 - g.Wb;
+    if (sp > av) warn.push(`${par.ncir} circuitos concéntricos necesitan ≈${(sp * 100).toFixed(1)} cm radiales (un diámetro de holgura entre ellos) y hay ≈${(av * 100).toFixed(1)} cm entre impulsor y deflectores.`);
+  }
 
   return {
     ok: true as const,
@@ -464,6 +612,11 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
     warn,
     geo: g,
     est,
+    razPg,
+    Flg,
+    Flfl,
+    QV,
+    OURm,
     mol,
     Qo2,
     Qest,
@@ -474,6 +627,8 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
     Qg,
     Qagit,
     Qotros,
+    Qevap,
+    Qamb,
     Q,
     masa,
     dTdt,
@@ -484,6 +639,9 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
     vel,
     Rei,
     f,
+    f0,
+    Ito,
+    cf,
     dPfric,
     Nui,
     hi,
@@ -535,6 +693,145 @@ export function calcular(par: BioreactorParams, opt?: { sinGeom?: boolean }) {
 }
 
 export type CalcSuccess = Extract<ReturnType<typeof calcular>, { ok: true }>;
+
+export const PUB: [string, string, string, number, (r: CalcSuccess) => number][] = [
+  ['Q', 'Carga térmica Q', 'kW', 593.9, (r) => r.Q / 1000],
+  ['A', 'Área requerida A', 'm²', 136, (r) => r.Areq],
+  ['U', 'Coeficiente global U₀', 'W/(m²·K)', 458, (r) => r.U],
+  ['L', 'Longitud de tubo L', 'm', 773, (r) => r.Lreq],
+  ['mw', 'Flujo de agua', 'kg/s', 13.89, (r) => r.mdot],
+];
+
+export function doranPar(): BioreactorParams {
+  const Np = 5.16, V = 100.53, P0 = Np * 1000 * Math.pow(50 / 60, 3) * Math.pow(1.9, 5);
+  return sincronizar(
+    {
+      ...VALORES_ILUSTRATIVOS,
+      Vw: V * 1000,
+      Di: 400,
+      Ht: 800,
+      De: 56,
+      e: 7,
+      Dc: 320,
+      p: 15.6,
+      N: 1,
+      L: 0,
+      rpm: 50,
+      Dimp: 190,
+      Np,
+      Pvol: P0 / V,
+      phi: 1,
+      OUR: 40.48,
+      metodo: 'o2',
+      rhob: 1000,
+      cpb: 4,
+      kb: 0.62,
+      mub: 0.05,
+      muwr: 1.15,
+      Tobj: 29,
+      Tin: 14,
+      Tout: 24.18,
+      Rfi: 4,
+      Rfo: 0,
+      material: 'otro',
+      kpar: 17,
+      hoC: 0.9,
+      ncir: 1,
+      curv: 1,
+    },
+    'N'
+  );
+}
+
+export const PRESETS: { n: string; p: Partial<BioreactorParams> }[] = [
+  {
+    n: 'Piloto 5 m³ · E. coli en glucosa (método μ·X)',
+    p: {
+      sustrato: 'glucosa',
+      metodo: 'crecimiento',
+      Vw: 5000,
+      Di: 160,
+      Ht: 300,
+      De: 48.3,
+      e: 2.75,
+      Dc: 100,
+      p: 6,
+      N: 30,
+      rpm: 250,
+      Dimp: 55,
+      aire: 1,
+      mu: 0.2,
+      Xb: 18,
+      Yxs: 0.45,
+      bAl: 1.77,
+      bBe: 0.49,
+      bDe: 0.24,
+      Tobj: 37,
+      Tin: 10,
+      Tout: 20,
+      ncir: 3,
+    },
+  },
+  {
+    n: 'Industrial 20 m³ · levadura en sacarosa (5 circuitos)',
+    p: {
+      sustrato: 'sacarosa',
+      metodo: 'crecimiento',
+      Vw: 20000,
+      Di: 280,
+      Ht: 400,
+      De: 48.3,
+      e: 2.75,
+      Dc: 190,
+      p: 8,
+      N: 25,
+      rpm: 150,
+      Dimp: 100,
+      aire: 0.8,
+      mu: 0.2,
+      Xb: 20,
+      Yxs: 0.5,
+      bAl: 1.83,
+      bBe: 0.56,
+      bDe: 0.17,
+      Tobj: 30,
+      Tin: 12,
+      Tout: 22,
+      ncir: 5,
+    },
+  },
+  {
+    n: 'Sustrato propio (fórmula y ΔHc definidos por ti) con evaporación y ambiente',
+    p: {
+      sustrato: 'otro',
+      sC: 6,
+      sH: 12,
+      sO: 6,
+      sHc: 2805,
+      metodo: 'estequiometria',
+      OUR: 80,
+      evap: 1,
+      amb: 1,
+      Vw: 5000,
+      Di: 160,
+      Ht: 300,
+      De: 48.3,
+      e: 2.75,
+      Dc: 100,
+      p: 6,
+      N: 30,
+      rpm: 250,
+      Dimp: 55,
+      aire: 1,
+      Tobj: 37,
+      Tin: 10,
+      Tout: 20,
+      ncir: 1,
+    },
+  },
+];
+
+export const SENS_KEYS = ['rpm', 'OUR', 'mu', 'Xb', 'Tin', 'De', 'Dc', 'Uamb'] as const;
 
 export const METAS: { id: string; et: string; u: string; f: (c: CalcSuccess) => number }[] = [
   { id: 'Q', et: 'Carga total de calor Q', u: 'kW', f: (c) => c.Q / 1000 },

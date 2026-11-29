@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NATIVE_DIR="$ROOT_DIR/native"
 PUBLIC_DIR="$ROOT_DIR/public"
-SOURCE_HTML="$PUBLIC_DIR/assets/aistudio/Biorreactor_v6_3_Pastel_257a4b45.html"
+SOURCE_HTML="$PUBLIC_DIR/assets/aistudio/Biorreactor_v8_3_Pastel_843c3450.html"
 ICON_SVG="$PUBLIC_DIR/icon.svg"
 
 if [[ ! -f "$SOURCE_HTML" ]]; then

@@ -4,13 +4,11 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
-import { DownloadModal, OfflineIndicator } from './components/DownloadModal';
+import { OfflineIndicator } from './components/DownloadModal';
 import { initBiorreactorApp } from './lib/biorreactorRuntime';
 
 export default function App() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [downloadOpen, setDownloadOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
       return 'light';
@@ -43,20 +41,20 @@ export default function App() {
           </div>
           <div className="top-actions">
             <button
-              type="button"
-              className="btn btn-download"
-              onClick={() => setDownloadOpen(true)}
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Descargar App (.exe)
-            </button>
-            <button
               className="btn"
               id="btnTheme"
               type="button"
               onClick={toggleTheme}
             >
               Claro / oscuro
+            </button>
+            <button
+              className="btn"
+              id="btnPrint"
+              type="button"
+              onClick={() => window.print()}
+            >
+              Imprimir
             </button>
           </div>
         </header>
@@ -134,13 +132,21 @@ export default function App() {
               </button>
             </div>
             <div className="panel" data-tab="calc">
+              <div className="calc-head">
+                <div className="seg" role="group" aria-label="Vista de análisis">
+                  <button type="button" data-subtab="calc" aria-pressed="true">Cálculos</button>
+                  <button type="button" data-subtab="sens" aria-pressed="false">Sensibilidad</button>
+                  <button type="button" data-subtab="ver" aria-pressed="false">Verificación y casos</button>
+                </div>
+              </div>
               <div id="calc" />
+              <div id="sens" hidden />
+              <div id="ver" hidden />
             </div>
           </section>
         </div>
       </div>
 
-      <DownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <OfflineIndicator />
     </div>
   );
