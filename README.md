@@ -2,7 +2,7 @@
 
 Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agitado con serpentín helicoidal** para fermentación aeróbica (v8.3), empaquetado como aplicación web progresiva (PWA) y como **ejecutable nativo ligero para Windows de 64 bits** (`Win32 C + WebView2`, ~690 KB, sin Electron ni conexión a internet).
 
-> **Descarga directa (Windows x64):** [**Descargar `Biorreactor.exe` (690 KB)**](./public/Biorreactor.exe?raw=true) · [**Paquete portátil `.zip` (251 KB)**](./public/Biorreactor-portable.zip?raw=true)
+> **Descarga directa (Windows x64):** [**Descargar `Biorreactor.exe` (690 KiB)**](./public/Biorreactor.exe?raw=true) · [**Paquete portátil `.zip` (251 KiB)**](./public/Biorreactor-portable.zip?raw=true)
 
 ---
 
@@ -10,9 +10,9 @@ Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agit
 
 | Paquete | Descripción | Tamaño | Descarga directa |
 | :--- | :--- | :---: | :--- |
-| **Windows 64 bits (`.exe`)** | Ejecutable nativo único (`Win32 C + WebView2`), sin instalador y 100 % sin conexión | ~690 KB | [**Descargar `Biorreactor.exe`**](./public/Biorreactor.exe?raw=true) |
-| **Paquete portátil (`.zip`)** | Incluye `Biorreactor.exe` + `Biorreactor.html` + guía `LEEME.txt` | ~251 KB | [**Descargar `Biorreactor-portable.zip`**](./public/Biorreactor-portable.zip?raw=true) |
-| **HTML autónomo (`.html`)** | Archivo único multiplataforma (Windows, macOS, Linux) sin servidor | ~185 KB | [**Descargar `Biorreactor.html`**](./public/Biorreactor.html?raw=true) |
+| **Windows 64 bits (`.exe`)** | Ejecutable nativo único (`Win32 C + WebView2`), sin instalador | 690 KiB | [**Descargar `Biorreactor.exe`**](./public/Biorreactor.exe?raw=true) |
+| **Paquete portátil (`.zip`)** | Incluye `Biorreactor.exe` + `Biorreactor.html` + guía `LEEME.txt` | 251 KiB | [**Descargar `Biorreactor-portable.zip`**](./public/Biorreactor-portable.zip?raw=true) |
+| **HTML autónomo (`.html`)** | Archivo único multiplataforma (Windows, macOS, Linux) sin servidor | 187 KiB | [**Descargar `Biorreactor.html`**](./public/Biorreactor.html?raw=true) |
 
 ---
 
@@ -41,6 +41,7 @@ npm install
 npm run dev      # Servidor local en http://localhost:3000
 npm run build    # Compilación de producción en dist/
 npm run lint     # Verificación de tipos TypeScript (tsc --noEmit)
+npm test         # Pruebas del motor de cálculo y de descargas
 ```
 
 ### 2. Compilar `Biorreactor.exe` (compilación cruzada Linux → Windows x64)
