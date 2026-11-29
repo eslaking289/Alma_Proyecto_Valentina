@@ -2,6 +2,8 @@
 
 Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agitado con serpentín helicoidal** para fermentación aeróbica (v8.3), empaquetado como aplicación web progresiva (PWA) y como **ejecutable nativo ligero para Windows de 64 bits** (`Win32 C + WebView2`, ~698 KiB, sin Electron y con los cálculos integrados localmente).
 
+![Lenguaje principal](https://img.shields.io/github/languages/top/eslaking289/Alma_Proyecto_Valentina)
+
 > **Descarga para Windows x64:** [**Paquete portátil `.zip` (253 KiB)**](./public/Biorreactor-portable.zip?raw=true) · [**Solo ejecutable `.exe` (698 KiB)**](./public/Biorreactor.exe?raw=true)
 
 El `.exe` es portátil; no es un instalador con asistente. Para instalarlo, extrae el ZIP en una carpeta y crea un acceso directo al ejecutable. Requiere Windows 10/11 de 64 bits. Si WebView2 no puede iniciar y no hay navegador compatible, la aplicación mostrará un mensaje para instalar el [WebView2 Runtime oficial](https://developer.microsoft.com/microsoft-edge/webview2/).
@@ -96,3 +98,8 @@ Esto genera los artefactos listos para distribución en `public/`:
     └── styles/
         └── biorreactor.css      # Estilos Pastel, diagramas y soporte de impresión
 ```
+
+## Licencia y contacto
+
+- Licencia: [COMPLETAR].
+- Autor o contacto: [COMPLETAR].
