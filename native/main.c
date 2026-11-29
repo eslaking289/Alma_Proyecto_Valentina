@@ -14,6 +14,7 @@
 #include <shlwapi.h>
 #include <objbase.h>
 #include <wchar.h>
+#include "EventToken.h"
 #include "WebView2.h"
 
 #define IDI_APPICON      101
@@ -193,7 +194,22 @@ static void FallbackLaunchBrowser(void) {
     }
 
     /* Final fallback: open HTML in system default browser */
-    ShellExecuteW(NULL, L"open", g_htmlPath, NULL, NULL, SW_SHOWNORMAL);
+    HINSTANCE shellResult = ShellExecuteW(NULL, L"open", g_htmlPath, NULL, NULL, SW_SHOWNORMAL);
+    if ((INT_PTR)shellResult > 32) {
+        if (g_hwnd) DestroyWindow(g_hwnd);
+        return;
+    }
+
+    WCHAR message[1200] = {0};
+    _snwprintf(
+        message,
+        1199,
+        L"No se pudo iniciar la aplicación.\n\n"
+        L"Instala Microsoft Edge WebView2 Runtime desde:\n"
+        L"https://developer.microsoft.com/microsoft-edge/webview2/\n\n"
+        L"También puedes abrir manualmente este archivo en un navegador:\n%s",
+        g_htmlPath);
+    MessageBoxW(g_hwnd, message, WINDOW_TITLE, MB_ICONERROR | MB_OK);
     if (g_hwnd) DestroyWindow(g_hwnd);
 }
 

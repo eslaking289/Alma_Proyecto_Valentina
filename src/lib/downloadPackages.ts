@@ -19,7 +19,7 @@ export const DOWNLOAD_PACKAGES: DownloadPackageOption[] = [
     mimeType: 'application/vnd.microsoft.portable-executable',
     primary: true,
     details: [
-      'Ejecutable único sin instalador ni Electron (< 700 KB)',
+      'Ejecutable portátil sin instalador ni Electron (< 700 KiB)',
       'HTML completo y WebView2Loader.dll incrustados como RT_RCDATA',
       'Funciona 100 % sin conexión; fallback automático a Edge/Chrome app',
     ],
