@@ -1,8 +1,12 @@
 # Biorreactor Pastel · Simulador y Aplicación Nativa Windows x64
 
-Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agitado con serpentín helicoidal** para fermentación aeróbica (v8.3), empaquetado como aplicación web progresiva (PWA) y como **ejecutable nativo ligero para Windows de 64 bits** (`Win32 C + WebView2`, ~690 KB, sin Electron ni conexión a internet).
+Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agitado con serpentín helicoidal** para fermentación aeróbica (v8.3), empaquetado como aplicación web progresiva (PWA) y como **ejecutable nativo ligero para Windows de 64 bits** (`Win32 C + WebView2`, ~698 KiB, sin Electron y con los cálculos integrados localmente).
 
-> **Descarga directa (Windows x64):** [**Descargar `Biorreactor.exe` (690 KiB)**](./public/Biorreactor.exe?raw=true) · [**Paquete portátil `.zip` (251 KiB)**](./public/Biorreactor-portable.zip?raw=true)
+> **Descarga para Windows x64:** [**Paquete portátil `.zip` (253 KiB)**](./public/Biorreactor-portable.zip?raw=true) · [**Solo ejecutable `.exe` (698 KiB)**](./public/Biorreactor.exe?raw=true)
+
+El `.exe` es portátil; no es un instalador con asistente. Para instalarlo, extrae el ZIP en una carpeta y crea un acceso directo al ejecutable. Requiere Windows 10/11 de 64 bits. Si WebView2 no puede iniciar y no hay navegador compatible, la aplicación mostrará un mensaje para instalar el [WebView2 Runtime oficial](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+El ejecutable no está firmado digitalmente. Windows puede mostrar una advertencia de SmartScreen al descargarlo; la compilación por sí sola no elimina esa advertencia. Comprueba que el archivo provenga de este repositorio antes de ejecutarlo.
 
 ---
 
@@ -10,8 +14,8 @@ Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agit
 
 | Paquete | Descripción | Tamaño | Descarga directa |
 | :--- | :--- | :---: | :--- |
-| **Windows 64 bits (`.exe`)** | Ejecutable nativo único (`Win32 C + WebView2`), sin instalador | 690 KiB | [**Descargar `Biorreactor.exe`**](./public/Biorreactor.exe?raw=true) |
-| **Paquete portátil (`.zip`)** | Incluye `Biorreactor.exe` + `Biorreactor.html` + guía `LEEME.txt` | 251 KiB | [**Descargar `Biorreactor-portable.zip`**](./public/Biorreactor-portable.zip?raw=true) |
+| **Windows 64 bits (`.exe`)** | Ejecutable portátil (`Win32 C + WebView2`), sin asistente de instalación | 698 KiB | [**Descargar `Biorreactor.exe`**](./public/Biorreactor.exe?raw=true) |
+| **Paquete portátil (`.zip`)** | Incluye `Biorreactor.exe` + `Biorreactor.html` + guía `LEEME.txt` | 253 KiB | [**Descargar `Biorreactor-portable.zip`**](./public/Biorreactor-portable.zip?raw=true) |
 | **HTML autónomo (`.html`)** | Archivo único multiplataforma (Windows, macOS, Linux) sin servidor | 187 KiB | [**Descargar `Biorreactor.html`**](./public/Biorreactor.html?raw=true) |
 
 ---
@@ -25,8 +29,8 @@ Simulador interactivo de diseño térmico e hidráulico de un **biorreactor agit
 - **Análisis avanzado:** gráfica interactiva de **sensibilidad** (`Areq` y `U`), **verificación automática contra el Problema 9.13 de Doran**, **casos precargados** (piloto `5 m³`, industrial `20 m³`, sustrato propio) y botón `⇄ despejar` para resolver variables de entrada desde una meta.
 
 ### Ejecutable nativo ligero para Windows (`Biorreactor.exe`)
-- **Cero Electron (~690 KB):** escrito en C puro Win32 (`native/main.c`) usando `ICoreWebView2` (`CINTERFACE` / `COBJMACROS`).
-- **Un solo archivo portátil:** incrusta el HTML autónomo y `WebView2Loader.dll` (x64) como recursos `RT_RCDATA`, ícono multirresolución (`256×256`, `48×48`, `32×32`, `16×16`), bloque `VERSIONINFO` y manifiesto `PerMonitorV2`.
+- **Cero Electron (~698 KiB):** escrito en C puro Win32 (`native/main.c`) usando `ICoreWebView2` (`CINTERFACE` / `COBJMACROS`).
+- **Un solo archivo portátil:** incrusta el HTML autónomo y `WebView2Loader.dll` (x64) como recursos `RT_RCDATA`, ícono multirresolución (`256×256`, `48×48`, `32×32`, `16×16`), bloque `VERSIONINFO` y manifiesto `PerMonitorV2`; enlaza el runtime de GCC para no depender de DLL de MinGW en la laptop destino.
 - **Tolerancia a fallos:** extrae sus recursos en `%LOCALAPPDATA%\Biorreactor\` verificando tamaños existentes antes de sobreescribir; si WebView2 Runtime no está instalado, abre automáticamente el HTML en ventana dedicada (`--app`) de Microsoft Edge o Google Chrome, o usa el navegador predeterminado mediante `ShellExecuteW`.
 - **Integración nativa:** ventana centrada en el área de trabajo (`SPI_GETWORKAREA`), barra de título oscura vía `dwmapi.dll` y reajuste fluido en `WM_SIZE` y `WM_DPICHANGED`.
 

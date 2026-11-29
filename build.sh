@@ -69,9 +69,9 @@ x86_64-w64-mingw32-windres \
 # 5. Compilar y enlazar ejecutable nativo Windows x64 GUI
 echo "Compilando public/Biorreactor.exe (x86-64 Windows GUI)..."
 x86_64-w64-mingw32-gcc-win32 \
-  -O2 -s -Wall -Wextra -mwindows -municode \
+  -O2 -s -Wall -Wextra -mwindows -municode -static-libgcc \
   -I "$NATIVE_DIR" \
-  -I "$NATIVE_DIR/webview2/build/native/include" \
+  -isystem "$NATIVE_DIR/webview2/build/native/include" \
   "$NATIVE_DIR/main.c" \
   "$NATIVE_DIR/resource.o" \
   -o "$PUBLIC_DIR/Biorreactor.exe" \
@@ -83,11 +83,12 @@ cat > "$TMP_ICONS/LEEME.txt" <<'EOF'
 Biorreactor con serpentín helicoidal · Edición portátil Windows x64
 ==================================================================
 
-1. Ejecuta Biorreactor.exe directamente (no requiere instalación ni conexión a internet).
-2. El programa utiliza Microsoft Edge WebView2 integrado en Windows 10/11.
-   Si WebView2 Runtime no está presente, abrirá automáticamente una ventana
-   dedicada de Microsoft Edge / Google Chrome o tu navegador predeterminado.
-3. También se incluye Biorreactor.html como respaldo multiplataforma sin conexión.
+1. Extrae el ZIP y ejecuta Biorreactor.exe (aplicación portátil; no requiere administrador).
+2. Compatible con Windows 10/11 x64. Usa WebView2 Runtime; si no está disponible,
+   intenta abrir Biorreactor.html en Edge o Chrome.
+3. Si no abre, instala WebView2 Runtime desde https://developer.microsoft.com/microsoft-edge/webview2/.
+4. El ejecutable no está firmado y Windows puede mostrar SmartScreen.
+5. También se incluye Biorreactor.html como respaldo multiplataforma.
 EOF
 
 rm -f "$PUBLIC_DIR/Biorreactor-portable.zip"
